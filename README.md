@@ -79,7 +79,7 @@ curl -g -i "https://go-from-scratch-project-278-0b05.onrender.com/api/link_visit
 ## Демонстрация работы
 Посмотрите интерактивную запись терминала с примерами использования:
 
-[![Демонстрация GetPathSize](https://asciinema.org/a/WpCPyWYZofmh2aN1.svg)](https://asciinema.org/a/WpCPyWYZofmh2aN1)
+[![Демонстрация Сокращателя ссылок](https://asciinema.org/a/WpCPyWYZofmh2aN1.svg)](https://asciinema.org/a/WpCPyWYZofmh2aN1)
 
 
 ## Переменные окружения

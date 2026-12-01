@@ -6,8 +6,5 @@ CREATE TABLE IF NOT EXISTS links (
     created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-CREATE INDEX IF NOT EXISTS idx_links_short_name ON links (short_name);
-
 -- +goose Down
-DROP INDEX IF EXISTS idx_links_short_name;
 DROP TABLE IF EXISTS links;

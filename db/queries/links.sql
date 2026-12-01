@@ -45,3 +45,8 @@ SELECT id, link_id, created_at, ip, user_agent, referer, status
 FROM link_visits
 ORDER BY id ASC
 LIMIT sqlc.arg(page_size)::int OFFSET sqlc.arg(page_start)::int;
+
+-- name: GetLinkByIDForUpdate :one
+SELECT * FROM links
+WHERE id = $1
+FOR UPDATE;

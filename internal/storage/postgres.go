@@ -125,19 +125,28 @@ func (p *Postgres) UpdateLink(ctx context.Context, id int64, originalURL string,
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 
-	current, err := p.q.GetLinkByID(ctx, id)
+	tx, err := p.pool.Begin(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+
+	qtx := p.q.WithTx(tx)
+
+	current, err := qtx.GetLinkByIDForUpdate(ctx, id)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, ErrNotFound
 		}
 		return nil, err
 	}
+
 	newShort := current.ShortName
 	if shortName.Set {
 		newShort = shortName.Value
 	}
 
-	row, err := p.q.UpdateLink(ctx, sqlc.UpdateLinkParams{
+	row, err := qtx.UpdateLink(ctx, sqlc.UpdateLinkParams{
 		ID:          id,
 		OriginalURL: originalURL,
 		ShortName:   newShort,
@@ -148,6 +157,11 @@ func (p *Postgres) UpdateLink(ctx context.Context, id int64, originalURL string,
 		}
 		return nil, err
 	}
+
+	if err := tx.Commit(ctx); err != nil {
+		return nil, err
+	}
+
 	l := toLink(row)
 	return &l, nil
 }

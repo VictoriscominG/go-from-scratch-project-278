@@ -118,6 +118,24 @@ func (q *Queries) GetLinkByID(ctx context.Context, id int64) (Link, error) {
 	return i, err
 }
 
+const getLinkByIDForUpdate = `-- name: GetLinkByIDForUpdate :one
+SELECT id, original_url, short_name, created_at FROM links
+WHERE id = $1
+FOR UPDATE
+`
+
+func (q *Queries) GetLinkByIDForUpdate(ctx context.Context, id int64) (Link, error) {
+	row := q.db.QueryRow(ctx, getLinkByIDForUpdate, id)
+	var i Link
+	err := row.Scan(
+		&i.ID,
+		&i.OriginalURL,
+		&i.ShortName,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
 const getLinkByShortName = `-- name: GetLinkByShortName :one
 SELECT id, original_url, short_name, created_at
 FROM links
